@@ -48,7 +48,11 @@ export default function Navigation() {
     if (!menu) return;
     const close = (event: Event) => {
       if (event instanceof KeyboardEvent) {
-        if (event.key === "Escape") setMenu(null);
+        if (event.key !== "Escape") return;
+        // Keep the keyboard position: the focused submenu link is about to unmount.
+        const wrapper = document.activeElement?.closest("[data-nav-menu]");
+        wrapper?.querySelector<HTMLButtonElement>("button")?.focus();
+        setMenu(null);
         return;
       }
       if (event.target instanceof Element && event.target.closest("[data-nav-menu]")) return;
