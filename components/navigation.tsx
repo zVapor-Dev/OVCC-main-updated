@@ -47,9 +47,11 @@ export default function Navigation() {
   useEffect(() => {
     if (!menu) return;
     const close = (event: Event) => {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
-      if (event.target instanceof Element && event.target.closest(`#menu-${menu}, [aria-controls="menu-${menu}"]`))
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") setMenu(null);
         return;
+      }
+      if (event.target instanceof Element && event.target.closest("[data-nav-menu]")) return;
       setMenu(null);
     };
     document.addEventListener("click", close);
@@ -77,16 +79,16 @@ export default function Navigation() {
     );
   }
 
-  function navLinks() {
+  function navLinks(scope: "desktop" | "mobile") {
     return links.map(([label, target]) => {
       if (typeof target === "string") return link([label, target]);
       const active = target.some(([, href]) => pathname === href);
       return (
-        <div key={label} className="relative">
+        <div key={label} className="relative" data-nav-menu>
           <button
             type="button"
             aria-expanded={menu === label}
-            aria-controls={`menu-${label}`}
+            aria-controls={`menu-${scope}-${label}`}
             onClick={() => setMenu(menu === label ? null : label)}
             className={`inline-flex items-center gap-1 text-sm hover:text-white ${active ? "text-[#FFBE00]" : "text-white/80"}`}
           >
@@ -95,7 +97,7 @@ export default function Navigation() {
           </button>
           {menu === label && (
             <div
-              id={`menu-${label}`}
+              id={`menu-${scope}-${label}`}
               className="mt-3 flex flex-col gap-3 pl-4 lg:absolute lg:left-1/2 lg:top-full lg:min-w-40 lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0d0c0c] lg:p-4 lg:pl-4 lg:shadow-2xl"
             >
               {target.map((child) => link(child, `${linkClass} whitespace-nowrap`))}
@@ -112,7 +114,7 @@ export default function Navigation() {
           <img src="/Logo.png" alt={SITE_NAME} className="h-8 w-auto sm:h-9" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
-          {navLinks()}
+          {navLinks("desktop")}
         </nav>
         <div className="flex items-center gap-3">
           <a
@@ -142,7 +144,7 @@ export default function Navigation() {
           aria-label="Mobile"
           className="liquid-glass mt-2 flex flex-col gap-5 rounded-2xl p-6 lg:hidden"
         >
-          {navLinks()}
+          {navLinks("mobile")}
           <a href={DISCORD} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2">
             <DiscordIcon className="h-4 w-4" />
             Discord
