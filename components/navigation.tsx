@@ -10,7 +10,8 @@ import { DISCORD, SITE_NAME } from "@/lib/site";
 const links = [
   ["About Us", "/#about"],
   ["Team", "/#team"],
-  ["Event", "/event"],
+  ["Events", "/events"],
+  ["Calendar", "/event"],
   ["Offers", "/#offers"],
   ["Partners", "/#partners"],
   ["FAQ", "/#faq"],

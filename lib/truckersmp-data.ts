@@ -74,6 +74,8 @@ export function eventView(row: Row) {
     game: field(row.game, "short") || text(row.game) || "ETS2",
     type: field(row.event_type, "name") || "Convoy",
     server: field(row.server, "name") || "TBA",
+    from: place(row.departure) || "Origin",
+    to: place(row.arrive) || place(row.destination) || "Destination",
     route: `${place(row.departure) || "Origin"} ➔ ${place(row.arrive) || place(row.destination) || "Destination"}`,
     banner: webUrl(row.banner),
     map: webUrl(row.map),
@@ -84,3 +86,21 @@ export function eventView(row: Row) {
 }
 
 export type CalendarEvent = ReturnType<typeof eventView>;
+
+/**
+ * Events Orvion CC hosts itself, split into upcoming (soonest first) and past (latest first).
+ * Rows from another VTC are dropped, in case the feed ever includes them.
+ */
+export function ownEvents(rows: Json[], now = new Date()) {
+  const stamp = now.toISOString().slice(0, 19).replace("T", " ");
+  const events = rows
+    .filter((row): row is Row => isRow(row) && /^[1-9]\d*$/.test(String(row.id)))
+    .filter((row) => !isRow(row.vtc) || Number(row.vtc.id) === VTC_ID)
+    .map(eventView)
+    .filter((event) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(event.start))
+    .sort((a, b) => a.start.localeCompare(b.start));
+  return {
+    upcoming: events.filter((event) => event.start >= stamp),
+    past: events.filter((event) => event.start < stamp).reverse(),
+  };
+}
