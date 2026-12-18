@@ -71,6 +71,11 @@ export async function getEvents() {
   };
 }
 
+/** Only the events Orvion CC hosts, without the ones it attends. */
+export function getOwnEvents() {
+  return feed(`${base}/events`, 15, isList);
+}
+
 export async function getPartners() {
   return feed(`${base}/partners`, 30, (value): value is NonNullable<Json> => partnerList(value) !== null);
 }
